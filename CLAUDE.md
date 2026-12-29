@@ -83,6 +83,7 @@ folio-app/
 |   |   |   +-- auth.ts                # JWT verification + profile load
 |   |   |   +-- requireApproved.ts     # Blocks pending/rejected users (403)
 |   |   |   +-- requireAdmin.ts        # Blocks non-admin users (403)
+|   |   |   +-- errorHandler.ts        # Global error handler: 4xx from body-parser/multer keep their status, else 500
 |   |   +-- routes/
 |   |   |   +-- auth.ts                # POST /api/auth/profile (lazy profile creation)
 |   |   |   +-- portfolios.ts          # CRUD + holdings + performance
@@ -272,7 +273,7 @@ Note: `backend/package.json` has a `typecheck` script (`tsc --noEmit`). Run `npm
 Run after every change:
 
 ```bash
-cd backend  && npm test   # 88 tests - Jest + ts-jest
+cd backend  && npm test   # 105 tests - Jest + ts-jest
 cd frontend && npm test   # 99 tests - Vitest
 ```
 
@@ -352,6 +353,10 @@ For **Tailwind class strings**, use the arbitrary CSS var syntax:
 ### API pattern
 
 All data requests go through the Express backend (not direct Supabase queries from the frontend). The frontend Supabase client is used **only for auth** (session management, OAuth). Database reads/writes go through `VITE_API_URL`.
+
+### Error responses
+
+The global handler (`backend/src/middleware/errorHandler.ts`, registered last in `app.ts`) answers `{ error: string }`. `errorStatus()` picks the status: a `status` / `statusCode` of 400-499 (body-parser: malformed JSON 400, over the size limit 413, unsupported encoding/charset 415) is kept, multer `LIMIT_FILE_SIZE` is 413 (its other limit errors 400), anything else is 500. 4xx bodies use a fixed safe message (never the raw parser text) and are logged with `console.warn`; 500s are logged with `console.error`, and show the real message only outside production.
 
 ### Chart library toggle
 

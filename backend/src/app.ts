@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env';
 import { setupRoutes } from './routes';
 import { requireOriginAuth } from './middleware/originAuth';
+import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
 
@@ -73,8 +74,5 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-// Global error handler
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error(err);
-  res.status(500).json({ error: env.NODE_ENV === 'production' ? 'Internal server error' : err.message });
-});
+// Global error handler: client errors (bad JSON, too large, wrong media type) keep their 4xx status
+app.use(errorHandler);
