@@ -214,6 +214,19 @@ export interface Trade {
   } | null;
 }
 
+// Cash flows report rows: trades of deposit/withdrawal/FX-transfer types. The group endpoint also
+// adds the owning portfolio and the amount converted to the group's base currency.
+export interface CashFlowTransaction extends Trade {
+  portfolio_name?: string;
+  portfolio_currency?: string;
+  amount_base?: number;
+}
+
+export interface CashFlowReport {
+  transactions: CashFlowTransaction[];
+  summary: { total_deposited: number; total_withdrawn: number; net_deposited: number };
+}
+
 // Holding Types
 export interface Holding {
   id: string;

@@ -12,7 +12,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { useToast } from '../../components/ui/Toast';
+import { useToast } from '../../components/ui/useToast';
 import { DiversityChart } from '../../components/charts/DiversityChart';
 import { formatCurrency } from '../../lib/utils';
 import { groupPlan, sortPlanLines, allocationPie, type PlanSortKey, type PlanSortDir } from '../../lib/targetPlan';

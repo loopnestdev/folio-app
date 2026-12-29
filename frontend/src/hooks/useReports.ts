@@ -8,6 +8,7 @@ import type {
   TaxReport,
   DateRange,
   UpcomingDividends,
+  CashFlowReport,
 } from '../types';
 import { dateRangeToParams } from '../lib/utils';
 
@@ -74,10 +75,7 @@ export function useCashFlows({ portfolioId, range = 'ALL', customStart, customEn
   return useQuery({
     queryKey: ['cash-flows', portfolioId, range, customStart, customEnd],
     queryFn: async () => {
-      const { data } = await api.get<{
-        transactions: any[];
-        summary: { total_deposited: number; total_withdrawn: number; net_deposited: number };
-      }>(`/api/portfolios/${portfolioId}/reports/cash-flows`, { params });
+      const { data } = await api.get<CashFlowReport>(`/api/portfolios/${portfolioId}/reports/cash-flows`, { params });
       return data;
     },
     enabled: !!portfolioId,

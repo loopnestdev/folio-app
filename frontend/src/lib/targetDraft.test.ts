@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sortDraftItems, allocationValue } from './TargetPortfolioDetailPage';
+import { sortDraftItems, allocationValue } from './targetDraft';
 
 type Row = { key: string; symbol: string; category: string; allocation_pct: string };
 

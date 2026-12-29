@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 
 // ChartRenderer is a thin wrapper that reads the chartLibrary from SettingsContext
 // and passes it down. Individual chart components handle their own library switching.
@@ -18,10 +18,4 @@ export function ChartRenderer({ children, label }: ChartRendererProps) {
       {children}
     </div>
   );
-}
-
-// Export the current chart library for testing
-export function useChartLibrary() {
-  const { chartLibrary } = useSettings();
-  return chartLibrary;
 }

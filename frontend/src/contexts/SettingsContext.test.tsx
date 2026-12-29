@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { SettingsProvider, useSettings } from './SettingsContext';
+import { SettingsProvider } from './SettingsContext';
+import { useSettings } from './useSettings';
 import { AuthProvider } from './AuthContext';
 
 // Mock supabase

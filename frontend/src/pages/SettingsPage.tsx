@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { BarChart3, Calendar, User } from 'lucide-react';
-import { useSettings } from '../contexts/SettingsContext';
-import { useAuth } from '../contexts/AuthContext';
+import { useSettings } from '../contexts/useSettings';
+import { useAuth } from '../contexts/useAuth';
 import { Card, CardHeader } from '../components/ui/Card';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import type { ChartLibrary, FinancialYearType } from '../types';
 import { cn } from '../lib/utils';
 

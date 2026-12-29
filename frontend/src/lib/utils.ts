@@ -86,7 +86,7 @@ export function getValueColor(value: number): string {
 // Calculate date range
 export function getDateRange(range: string, customStart?: string, customEnd?: string): { start: Date; end: Date } {
   const end = new Date();
-  let start = new Date();
+  let start: Date;
 
   switch (range) {
     case 'YTD':

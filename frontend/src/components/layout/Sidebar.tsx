@@ -21,8 +21,8 @@ import {
   Layers,
   Target,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-import { usePortfolioContext } from '../../contexts/PortfolioContext';
+import { useAuth } from '../../contexts/useAuth';
+import { usePortfolioContext } from '../../contexts/usePortfolioContext';
 import { useGroups } from '../../hooks/useGroups';
 import { cn } from '../../lib/utils';
 

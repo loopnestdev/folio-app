@@ -6,7 +6,7 @@ import type {
   GroupReconcileResult,
 } from '../types';
 import { dateRangeToParams } from '../lib/utils';
-import type { DateRange } from '../types';
+import type { DateRange, CashFlowReport } from '../types';
 
 // ── Group Holdings ───────────────────────────────────────────
 export function useGroupHoldings(groupId?: string) {
@@ -111,10 +111,7 @@ export function useGroupCashFlows({ groupId, range, customStart, customEnd }: Gr
   return useQuery({
     queryKey: ['group-cash-flows', groupId, range, customStart, customEnd],
     queryFn: async () => {
-      const { data } = await api.get<{
-        transactions: any[];
-        summary: { total_deposited: number; total_withdrawn: number; net_deposited: number };
-      }>(`/api/groups/${groupId}/cash-flows`, { params });
+      const { data } = await api.get<CashFlowReport>(`/api/groups/${groupId}/cash-flows`, { params });
       return data;
     },
     enabled: !!groupId,

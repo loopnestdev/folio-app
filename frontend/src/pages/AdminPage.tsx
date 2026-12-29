@@ -9,7 +9,7 @@ import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { Modal, ModalActions } from '../components/ui/Modal';
 import { PageLoader } from '../components/ui/LoadingSpinner';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import { formatDate } from '../lib/utils';
 import type { UserProfile, UserRole, UserStatus } from '../types';
 

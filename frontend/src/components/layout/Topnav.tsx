@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Menu, LogOut, Settings, User, ChevronDown, Sun, Moon } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import { PortfolioSelector } from './PortfolioSelector';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';

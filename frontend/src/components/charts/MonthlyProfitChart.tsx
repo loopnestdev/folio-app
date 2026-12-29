@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import ReactECharts from 'echarts-for-react';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import type { MonthlyProfit } from '../../types';
 import { formatCurrency } from '../../lib/utils';
 
@@ -41,10 +41,10 @@ function RechartsMonthlyProfitChart({ data, currency = 'USD', mode = 'profit' }:
           }
         />
         <Tooltip
-          formatter={(value: any) =>
+          formatter={(value) =>
             isPercent
               ? [`${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(2)}%`, 'Return']
-              : [formatCurrency(value, currency), 'P&L']
+              : [formatCurrency(Number(value), currency), 'P&L']
           }
           contentStyle={{ borderRadius: 12, border: '1px solid var(--c-border)', fontSize: 13 }}
         />

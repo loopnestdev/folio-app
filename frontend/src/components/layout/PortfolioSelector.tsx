@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Plus, Briefcase, Layers } from 'lucide-react';
-import { usePortfolioContext } from '../../contexts/PortfolioContext';
+import { usePortfolioContext } from '../../contexts/usePortfolioContext';
 import { useGroups } from '../../hooks/useGroups';
 import { api } from '../../lib/api';
 import type { Portfolio } from '../../types';

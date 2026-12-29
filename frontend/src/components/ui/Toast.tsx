@@ -1,27 +1,8 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
-
-type ToastVariant = 'success' | 'error' | 'info' | 'warning';
-
-interface ToastItem {
-  id: string;
-  variant: ToastVariant;
-  title: string;
-  message?: string;
-  duration?: number;
-}
-
-interface ToastContextValue {
-  toast: (opts: Omit<ToastItem, 'id'>) => void;
-  success: (title: string, message?: string) => void;
-  error: (title: string, message?: string) => void;
-  info: (title: string, message?: string) => void;
-  warning: (title: string, message?: string) => void;
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null);
+import { ToastContext, type ToastContextValue, type ToastVariant, type ToastItem as ToastData } from './useToast';
 
 const icons: Record<ToastVariant, React.ReactNode> = {
   success: <CheckCircle size={18} className="text-[var(--c-bull)]" />,
@@ -37,7 +18,7 @@ const variantBorder: Record<ToastVariant, string> = {
   warning: 'border-l-[var(--c-warn)]',
 };
 
-function ToastItem({ item, onRemove }: { item: ToastItem; onRemove: (id: string) => void }) {
+function ToastItem({ item, onRemove }: { item: ToastData; onRemove: (id: string) => void }) {
   useEffect(() => {
     const duration = item.duration ?? 4000;
     if (duration > 0) {
@@ -72,24 +53,25 @@ function ToastItem({ item, onRemove }: { item: ToastItem; onRemove: (id: string)
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [toasts, setToasts] = useState<ToastData[]>([]);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback((opts: Omit<ToastItem, 'id'>) => {
+  const addToast = useCallback((opts: Omit<ToastData, 'id'>) => {
     const id = `toast-${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev.slice(-4), { ...opts, id }]);
   }, []);
 
-  const ctx: ToastContextValue = {
+  // Memoised so consumers can list `toast` as a hook dependency without re-running every render
+  const ctx = useMemo<ToastContextValue>(() => ({
     toast: addToast,
     success: (title, message) => addToast({ variant: 'success', title, message }),
     error: (title, message) => addToast({ variant: 'error', title, message }),
     info: (title, message) => addToast({ variant: 'info', title, message }),
     warning: (title, message) => addToast({ variant: 'warning', title, message }),
-  };
+  }), [addToast]);
 
   return (
     <ToastContext.Provider value={ctx}>
@@ -106,10 +88,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       )}
     </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastContextValue {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error('useToast must be used within ToastProvider');
-  return ctx;
 }

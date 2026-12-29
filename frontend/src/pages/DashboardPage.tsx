@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, ArrowRight, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
-import { usePortfolioContext } from '../contexts/PortfolioContext';
+import { usePortfolioContext } from '../contexts/usePortfolioContext';
 import { useActivePortfolioSummary, useHoldings, useTrades } from '../hooks/usePortfolio';
 import { usePerformance } from '../hooks/usePerformance';
 import { StatCard } from '../components/ui/StatCard';
@@ -11,7 +11,7 @@ import { Button } from '../components/ui/Button';
 import { PerformanceChart } from '../components/charts/PerformanceChart';
 import { PortfolioForm } from '../components/forms/PortfolioForm';
 import { useCreatePortfolio } from '../hooks/usePortfolio';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import { formatCurrency, formatPercent, formatDate, getValueColor, cn } from '../lib/utils';
 import type { Holding, Trade, BenchmarkToggle } from '../types';
 

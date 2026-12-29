@@ -3,13 +3,13 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Download } from 'lucide-react';
 import { useGroups } from '../../hooks/useGroups';
 import { useGroupTax, fetchGroupTaxExport } from '../../hooks/useGroupReports';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { StatCard } from '../../components/ui/StatCard';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { useToast } from '../../components/ui/Toast';
+import { useToast } from '../../components/ui/useToast';
 import { formatCurrency, getValueColor, downloadBlob } from '../../lib/utils';
 import type { GroupPortfolioTax } from '../../types';
 

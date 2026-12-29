@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -25,6 +25,8 @@ const tradeSchema = z.object({
 });
 
 export type TradeFormValues = z.infer<typeof tradeSchema>;
+// Raw field values before zod coercion/defaults (e.g. numbers may still be strings)
+type TradeFormInput = z.input<typeof tradeSchema>;
 
 interface TradeFormProps {
   open: boolean;
@@ -70,13 +72,11 @@ export function TradeForm({ open, onClose, onSubmit, portfolioCurrency = 'AUD', 
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     reset,
     formState: { errors, isSubmitting },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } = useForm<TradeFormValues, any, TradeFormValues>({
-    resolver: zodResolver(tradeSchema) as any,
+  } = useForm<TradeFormInput, unknown, TradeFormValues>({
+    resolver: zodResolver(tradeSchema),
     defaultValues: {
       trade_type:    'buy',
       currency:      portfolioCurrency,
@@ -111,12 +111,12 @@ export function TradeForm({ open, onClose, onSubmit, portfolioCurrency = 'AUD', 
     }
   }, [open, initialValues, reset, portfolioCurrency]);
 
-  const currency      = watch('currency');
-  const trade_date    = watch('trade_date');
-  const quantity      = watch('quantity');
-  const price         = watch('price');
-  const brokerage     = watch('brokerage');
-  const exchange_rate = watch('exchange_rate');
+  const currency      = useWatch({ control, name: 'currency' });
+  const trade_date    = useWatch({ control, name: 'trade_date' });
+  const quantity      = useWatch({ control, name: 'quantity' });
+  const price         = useWatch({ control, name: 'price' });
+  const brokerage     = useWatch({ control, name: 'brokerage' });
+  const exchange_rate = useWatch({ control, name: 'exchange_rate' });
 
   const isForeignCurrency = currency !== portfolioCurrency;
 

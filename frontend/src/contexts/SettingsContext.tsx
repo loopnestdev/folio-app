@@ -1,16 +1,8 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import type { ChartLibrary, FinancialYearType } from '../types';
-import { useAuth } from './AuthContext';
+import { useAuth } from './useAuth';
+import { SettingsContext } from './useSettings';
 import { api } from '../lib/api';
-
-interface SettingsContextValue {
-  chartLibrary: ChartLibrary;
-  setChartLibrary: (library: ChartLibrary) => Promise<void>;
-  financialYear: FinancialYearType;
-  setFinancialYear: (fy: FinancialYearType) => Promise<void>;
-}
-
-const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 const STORAGE_KEY_CHART = 'folio_chart_library';
 const STORAGE_KEY_FY = 'folio_financial_year';
@@ -26,17 +18,20 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     () => (localStorage.getItem(STORAGE_KEY_FY) as FinancialYearType) || 'jul-jun',
   );
 
-  // Sync from profile when it loads
+  // Sync state from the profile when it loads (adjusting state during render, rather than in an
+  // effect, avoids a cascading extra render); the localStorage mirror is written in an effect
+  const [syncedProfile, setSyncedProfile] = useState<typeof profile>(null);
+  if (profile !== syncedProfile) {
+    setSyncedProfile(profile);
+    if (profile) {
+      if (profile.chart_library) setChartLibraryState(profile.chart_library);
+      if (profile.financial_year) setFinancialYearState(profile.financial_year);
+    }
+  }
   useEffect(() => {
     if (profile) {
-      if (profile.chart_library) {
-        setChartLibraryState(profile.chart_library);
-        localStorage.setItem(STORAGE_KEY_CHART, profile.chart_library);
-      }
-      if (profile.financial_year) {
-        setFinancialYearState(profile.financial_year);
-        localStorage.setItem(STORAGE_KEY_FY, profile.financial_year);
-      }
+      if (profile.chart_library) localStorage.setItem(STORAGE_KEY_CHART, profile.chart_library);
+      if (profile.financial_year) localStorage.setItem(STORAGE_KEY_FY, profile.financial_year);
     }
   }, [profile]);
 
@@ -65,10 +60,4 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       {children}
     </SettingsContext.Provider>
   );
-}
-
-export function useSettings(): SettingsContextValue {
-  const ctx = useContext(SettingsContext);
-  if (!ctx) throw new Error('useSettings must be used within SettingsProvider');
-  return ctx;
 }

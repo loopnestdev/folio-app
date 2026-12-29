@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { ChartRenderer, useChartLibrary } from './ChartRenderer';
-import { SettingsProvider, useSettings } from '../../contexts/SettingsContext';
+import { ChartRenderer } from './ChartRenderer';
+import { useChartLibrary } from './useChartLibrary';
+import { SettingsProvider } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import { AuthProvider } from '../../contexts/AuthContext';
 
 // Mock supabase

@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input, Textarea } from '../ui/Input';
@@ -49,7 +49,7 @@ export function PortfolioForm({
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<PortfolioFormValues>({
@@ -62,8 +62,8 @@ export function PortfolioForm({
     },
   });
 
-  const currency = watch('currency');
-  const groupId  = watch('group_id');
+  const currency = useWatch({ control, name: 'currency' });
+  const groupId  = useWatch({ control, name: 'group_id' });
 
   const handleClose = () => { reset(); onClose(); };
 

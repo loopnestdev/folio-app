@@ -5,7 +5,7 @@ import { useGroups } from '../../hooks/useGroups';
 import { reconcileGroup } from '../../hooks/useGroupReports';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { useToast } from '../../components/ui/Toast';
+import { useToast } from '../../components/ui/useToast';
 import { formatDate, cn } from '../../lib/utils';
 import type { GroupReconcileResult, PortfolioReconcileResult, ReconcileEntry, ReconcileDateShift, ReconcileAggregatedMatch } from '../../types';
 
@@ -176,7 +176,7 @@ export function GroupReconcilePage() {
     } finally {
       setUploading(false);
     }
-  }, [id]);
+  }, [id, toast]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
