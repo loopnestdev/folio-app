@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import { useTaxReport } from '../../hooks/useReports';
 import { useGroupTax } from '../../hooks/useGroupReports';
 import { useReportViewSwitcher } from '../../hooks/useReportViewSwitcher';

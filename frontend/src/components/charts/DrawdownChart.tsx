@@ -8,7 +8,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import ReactECharts from 'echarts-for-react';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import { formatPercent } from '../../lib/utils';
 
 interface DrawdownPoint {
@@ -47,7 +47,7 @@ function RechartsDrawdownChart({ data }: DrawdownChartProps) {
           tickFormatter={(v: number) => formatPercent(v, 1)}
         />
         <Tooltip
-          formatter={(value: any) => [formatPercent(value, 2), 'Drawdown']}
+          formatter={(value) => [formatPercent(Number(value), 2), 'Drawdown']}
           contentStyle={{ borderRadius: 12, border: '1px solid var(--c-border)', fontSize: 13 }}
         />
         <Area

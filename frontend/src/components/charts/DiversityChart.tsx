@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import ReactECharts from 'echarts-for-react';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import type { DiversityAllocation } from '../../types';
 import { CHART_COLORS } from '../../lib/utils';
 import { layoutPieLabels, pieLabelHeight, pieLabelFit } from '../../lib/pieLabels';
@@ -96,7 +96,7 @@ function RechartsDiversityChart({ data, labels = 'legend' }: DiversityChartProps
               ))}
             </Pie>
             <Tooltip
-              formatter={(value: any, name: any) => [`${Number(value).toFixed(1)}%`, name]}
+              formatter={(value, name) => [`${Number(value).toFixed(1)}%`, name]}
               contentStyle={{ borderRadius: 12, border: '1px solid var(--c-border)', fontSize: 13 }}
             />
           </PieChart>
@@ -127,7 +127,7 @@ function RechartsDiversityChart({ data, labels = 'legend' }: DiversityChartProps
           ))}
         </Pie>
         <Tooltip
-          formatter={(value: any, name: any) => [`${Number(value).toFixed(1)}%`, name]}
+          formatter={(value, name) => [`${Number(value).toFixed(1)}%`, name]}
           contentStyle={{ borderRadius: 12, border: '1px solid var(--c-border)', fontSize: 13 }}
         />
         <Legend wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />

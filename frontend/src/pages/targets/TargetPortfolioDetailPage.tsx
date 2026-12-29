@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Plus, Trash2, Save, BarChart2, CheckCircle, AlertTriangle,
@@ -14,10 +14,11 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { useToast } from '../../components/ui/Toast';
+import { useToast } from '../../components/ui/useToast';
 import { DiversityChart } from '../../components/charts/DiversityChart';
 import { formatCurrency } from '../../lib/utils';
 import { allocationPie } from '../../lib/targetPlan';
+import { sortDraftItems, allocationValue, type SortKey, type SortDir } from '../../lib/targetDraft';
 
 interface DraftItem {
   key: string; // local-only stable key for list rendering
@@ -34,38 +35,6 @@ const newKey = () => String(++_nextKey);
 // target portfolio; only read to seed a portfolio that has no saved amount yet.
 const STORAGE_KEY_INVESTABLE = 'folio_target_investable_';
 const DEFAULT_INVESTABLE = '100000';
-
-export type SortKey = 'symbol' | 'category' | 'allocation';
-export type SortDir = 'asc' | 'desc';
-
-// Pure reorder helper — sorts a copy of the draft rows by symbol or category (alpha) or
-// allocation (numeric). Rows with a blank symbol / category always sink to the bottom,
-// regardless of direction, so half-filled rows don't wander into the middle.
-export function sortDraftItems<T extends { symbol: string; category: string; allocation_pct: string }>(
-  rows: T[],
-  key: SortKey,
-  dir: SortDir,
-): T[] {
-  const factor = dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    if (key === 'allocation') {
-      return factor * ((parseFloat(a.allocation_pct) || 0) - (parseFloat(b.allocation_pct) || 0));
-    }
-    const av = a[key].trim().toLowerCase();
-    const bv = b[key].trim().toLowerCase();
-    if (!av && !bv) return 0;
-    if (!av) return 1;
-    if (!bv) return -1;
-    return factor * av.localeCompare(bv);
-  });
-}
-
-// Dollar value of an allocation percentage against a hypothetical investable
-// capital — simply pct/100 * capital, with non-numeric input treated as 0.
-export function allocationValue(pct: string | number, capital: number): number {
-  const p = typeof pct === 'string' ? parseFloat(pct) : pct;
-  return ((Number.isFinite(p) ? p : 0) / 100) * capital;
-}
 
 // Field label shown above each input on phones; hidden from sm, where the grid's column headers label the fields.
 const MOBILE_LABEL = 'block mb-1 text-[11px] font-semibold text-[var(--c-ink-mute)] uppercase tracking-wide sm:hidden';
@@ -88,9 +57,11 @@ export function TargetPortfolioDetailPage() {
   const [investable, setInvestable] = useState(DEFAULT_INVESTABLE);
   const [currency, setCurrency]     = useState('USD');
 
-  // Initialise form from loaded data
-  useEffect(() => {
-    if (!tp) return;
+  // Initialise form from loaded data: reset the draft whenever a different `tp` object arrives
+  // (adjusting state during render, rather than in an effect, avoids a cascading extra render)
+  const [loadedTp, setLoadedTp] = useState<typeof tp>(undefined);
+  if (tp && tp !== loadedTp) {
+    setLoadedTp(tp);
     setName(tp.name);
     setDesc(tp.description ?? '');
     setItems(
@@ -110,7 +81,7 @@ export function TargetPortfolioDetailPage() {
     setCurrency(tp.investable_currency || 'USD');
     setDirty(false);
     setSort(null);
-  }, [tp]);
+  }
 
   const totalAlloc = items.reduce((s, i) => s + (parseFloat(i.allocation_pct) || 0), 0);
   const allocOk    = Math.abs(totalAlloc - 100) < 0.01;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Plus, Trash2, Pencil, TrendingUp, TrendingDown } from 'lucide-react';
 import { useTrades, useAddTrade, useUpdateTrade, useDeleteTrade } from '../hooks/usePortfolio';
-import { usePortfolioContext } from '../contexts/PortfolioContext';
+import { usePortfolioContext } from '../contexts/usePortfolioContext';
 import { Card } from '../components/ui/Card';
 import { Table } from '../components/ui/Table';
 import { Button } from '../components/ui/Button';
@@ -12,7 +12,7 @@ import { Input } from '../components/ui/Input';
 import { Modal, ModalActions } from '../components/ui/Modal';
 import { TradeForm, type TradeFormValues } from '../components/forms/TradeForm';
 import { PageLoader } from '../components/ui/LoadingSpinner';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import { formatCurrency, formatDate } from '../lib/utils';
 import type { Trade, BackendTradeType } from '../types';
 

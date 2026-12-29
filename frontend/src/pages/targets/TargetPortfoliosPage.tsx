@@ -18,7 +18,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { useToast } from '../../components/ui/Toast';
+import { useToast } from '../../components/ui/useToast';
 import { formatCurrency } from '../../lib/utils';
 import type { TargetPortfolio, TargetPortfolioGroup } from '../../types';
 

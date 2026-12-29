@@ -1,13 +1,13 @@
 import { useState, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Upload, FileText, CheckCircle, X, AlertCircle } from 'lucide-react';
-import { usePortfolioContext } from '../contexts/PortfolioContext';
+import { usePortfolioContext } from '../contexts/usePortfolioContext';
 import { api } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader } from '../components/ui/Card';
 import { Table } from '../components/ui/Table';
 import { Badge } from '../components/ui/Badge';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import { formatCurrency, formatDate } from '../lib/utils';
 import type { ImportPreview, ParsedTrade } from '../types';
 import { cn } from '../lib/utils';
@@ -28,20 +28,7 @@ export function ImportPage() {
   const [confirmed, setConfirmed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = useCallback(async (selectedFile: File) => {
-    const isPdf  = selectedFile.name.endsWith('.pdf');
-    const isXlsx = selectedFile.name.endsWith('.xlsx');
-    if (!isPdf && !isXlsx) {
-      toast.error('Invalid file type', 'Please upload a Moomoo PDF or XLSX file.');
-      return;
-    }
-    setFile(selectedFile);
-    setPreview(null);
-    setConfirmed(false);
-    await uploadFile(selectedFile);
-  }, [portfolioId]);
-
-  const uploadFile = async (f: File) => {
+  const uploadFile = useCallback(async (f: File) => {
     if (!portfolioId) {
       toast.error('No portfolio selected');
       return;
@@ -71,7 +58,20 @@ export function ImportPage() {
     } finally {
       setUploading(false);
     }
-  };
+  }, [portfolioId, toast]);
+
+  const handleFileSelect = useCallback(async (selectedFile: File) => {
+    const isPdf  = selectedFile.name.endsWith('.pdf');
+    const isXlsx = selectedFile.name.endsWith('.xlsx');
+    if (!isPdf && !isXlsx) {
+      toast.error('Invalid file type', 'Please upload a Moomoo PDF or XLSX file.');
+      return;
+    }
+    setFile(selectedFile);
+    setPreview(null);
+    setConfirmed(false);
+    await uploadFile(selectedFile);
+  }, [toast, uploadFile]);
 
   const handleConfirm = async () => {
     if (!preview || !portfolioId) return;

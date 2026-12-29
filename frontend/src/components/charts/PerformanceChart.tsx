@@ -10,7 +10,7 @@ import {
 } from 'recharts';
 import ReactECharts from 'echarts-for-react';
 import { AlertTriangle } from 'lucide-react';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useSettings } from '../../contexts/useSettings';
 import type { PerformancePoint, BenchmarkToggle } from '../../types';
 import { summarizeUnpriced, type UnpricedSummary } from '../../lib/unpriced';
 

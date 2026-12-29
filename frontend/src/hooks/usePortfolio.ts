@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Portfolio, PortfolioSummary, Trade, BackendTradeType, Holding, TradeFilter } from '../types';
-import { usePortfolioContext } from '../contexts/PortfolioContext';
+import { usePortfolioContext } from '../contexts/usePortfolioContext';
 
 // Fetch all portfolios
 export function usePortfolios() {

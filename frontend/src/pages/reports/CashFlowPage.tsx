@@ -12,7 +12,8 @@ import { Badge } from '../../components/ui/Badge';
 import { Select } from '../../components/ui/Select';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { formatCurrency, formatDate, getValueColor } from '../../lib/utils';
-import type { DateRange } from '../../types';
+import type { DateRange, CashFlowTransaction } from '../../types';
+import type { TableColumn } from '../../components/ui/Table';
 
 // ── Transaction classification ────────────────────────────────────────────────
 type TxCategory = 'bank_transfer' | 'fx_transfer' | 'other';
@@ -30,8 +31,14 @@ function extractFxDirection(notes: string | null | undefined): string | null {
   return m ? `${m[1].toUpperCase()} → ${m[2].toUpperCase()}` : null;
 }
 
-function getTxAmount(t: any, isGroup: boolean): number {
-  return isGroup ? (t.amount_base as number) : (t.price as number) * (t.quantity as number);
+type ClassifiedTx = CashFlowTransaction & {
+  _category: TxCategory;
+  _amount: number;
+  _fxDirection: string | null;
+};
+
+function getTxAmount(t: CashFlowTransaction, isGroup: boolean): number {
+  return isGroup ? (t.amount_base as number) : t.price * t.quantity;
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -64,7 +71,7 @@ export function CashFlowPage() {
   const transactions = result?.transactions ?? [];
 
   // ── Classify all transactions ──────────────────────────────────────────────
-  const classified = transactions.map((t: any) => {
+  const classified: ClassifiedTx[] = transactions.map((t) => {
     const _category = classifyTx(t.notes);
     return {
       ...t,
@@ -76,23 +83,23 @@ export function CashFlowPage() {
 
   // ── Summary buckets ────────────────────────────────────────────────────────
   const bankDepositsOnly = classified
-    .filter((t: any) => t.trade_type === 'deposit' && t._category === 'bank_transfer')
-    .reduce((s: number, t: any) => s + t._amount, 0);
+    .filter((t) => t.trade_type === 'deposit' && t._category === 'bank_transfer')
+    .reduce((s: number, t) => s + t._amount, 0);
 
   const otherDeposits = classified
-    .filter((t: any) => t.trade_type === 'deposit' && t._category === 'other')
-    .reduce((s: number, t: any) => s + t._amount, 0);
+    .filter((t) => t.trade_type === 'deposit' && t._category === 'other')
+    .reduce((s: number, t) => s + t._amount, 0);
 
   // Combined: "Bank Transfer" + "Other" deposits are both cash inflows from your bank
   const bankDeposits = bankDepositsOnly + otherDeposits;
 
   const bankWithdrawalsOnly = classified
-    .filter((t: any) => t.trade_type === 'withdrawal' && t._category === 'bank_transfer')
-    .reduce((s: number, t: any) => s + t._amount, 0);
+    .filter((t) => t.trade_type === 'withdrawal' && t._category === 'bank_transfer')
+    .reduce((s: number, t) => s + t._amount, 0);
 
   const otherWithdrawals = classified
-    .filter((t: any) => t.trade_type === 'withdrawal' && t._category === 'other')
-    .reduce((s: number, t: any) => s + t._amount, 0);
+    .filter((t) => t.trade_type === 'withdrawal' && t._category === 'other')
+    .reduce((s: number, t) => s + t._amount, 0);
 
   // Combined: "Bank Transfer" + "Other" withdrawals are both cash outflows to your bank
   const bankWithdrawals = bankWithdrawalsOnly + otherWithdrawals;
@@ -100,8 +107,8 @@ export function CashFlowPage() {
   // FX: unique directions found in the data, sorted for stable card order
   const fxDirections = [...new Set(
     classified
-      .filter((t: any) => t._category === 'fx_transfer' && t._fxDirection)
-      .map((t: any) => t._fxDirection as string),
+      .filter((t) => t._category === 'fx_transfer' && t._fxDirection)
+      .map((t) => t._fxDirection as string),
   )].sort();
 
   // For each direction sum the arrival side — that's what arrived in the destination currency.
@@ -111,8 +118,8 @@ export function CashFlowPage() {
     fxDirections.map((dir) => [
       dir,
       classified
-        .filter((t: any) => t._category === 'fx_transfer' && (t.trade_type === 'deposit' || t.trade_type === 'fx_transfer_in') && t._fxDirection === dir)
-        .reduce((s: number, t: any) => s + t._amount, 0),
+        .filter((t) => t._category === 'fx_transfer' && (t.trade_type === 'deposit' || t.trade_type === 'fx_transfer_in') && t._fxDirection === dir)
+        .reduce((s: number, t) => s + t._amount, 0),
     ]),
   );
 
@@ -120,10 +127,10 @@ export function CashFlowPage() {
   const visibleTx = filterCategory === 'all'
     ? classified
     : filterCategory.startsWith('fx:')
-      ? classified.filter((t: any) => t._fxDirection === filterCategory.slice(3))
-      : classified.filter((t: any) => t._category === filterCategory);
+      ? classified.filter((t) => t._fxDirection === filterCategory.slice(3))
+      : classified.filter((t) => t._category === filterCategory);
 
-  const columns = [
+  const columns: TableColumn<ClassifiedTx>[] = [
     {
       key: 'trade_date',
       label: 'Date',
@@ -142,7 +149,7 @@ export function CashFlowPage() {
     {
       key: '_category',
       label: 'Category',
-      render: (v: unknown, row: any) => {
+      render: (v: unknown, row) => {
         if (v === 'bank_transfer')
           return <span className="text-[13px] text-[var(--c-ink-mute)]">Bank Transfer</span>;
         if (v === 'fx_transfer' && row._fxDirection)
@@ -170,7 +177,7 @@ export function CashFlowPage() {
       label: 'Amount',
       align: 'right' as const,
       sortable: true,
-      render: (v: unknown, row: any) => {
+      render: (v: unknown, row) => {
         const amt    = v as number;
         const signed = (row.trade_type === 'withdrawal' || row.trade_type === 'fx_transfer_out') ? -amt : amt;
         return (
@@ -251,7 +258,7 @@ export function CashFlowPage() {
             />
           </div>
           <Table
-            columns={columns as any}
+            columns={columns}
             data={visibleTx}
             keyField="id"
             emptyMessage="No transactions in this period"

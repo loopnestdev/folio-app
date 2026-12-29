@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input, Textarea } from '../ui/Input';
@@ -38,7 +38,7 @@ export function GroupForm({ open, onClose, onSubmit, defaultValues, mode = 'crea
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<GroupFormValues>({
@@ -50,7 +50,7 @@ export function GroupForm({ open, onClose, onSubmit, defaultValues, mode = 'crea
     },
   });
 
-  const baseCurrency = watch('base_currency');
+  const baseCurrency = useWatch({ control, name: 'base_currency' });
   const handleClose = () => { reset(); onClose(); };
 
   const handleFormSubmit = async (values: GroupFormValues) => {

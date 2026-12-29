@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { getOAuthError } from '../lib/oauthError';
 
 /**
  * Handles the Supabase OAuth callback for both PKCE and implicit flows.
@@ -16,18 +17,13 @@ import { supabase } from '../lib/supabase';
  */
 export function AuthCallbackPage() {
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  // Surface any OAuth-level errors (e.g. user denied consent) straight from the URL
+  const [urlError] = useState(() => getOAuthError(window.location.search));
+  const [timeoutError, setTimeoutError] = useState<string | null>(null);
+  const error = urlError ?? timeoutError;
 
   useEffect(() => {
-    // Surface any OAuth-level errors (e.g. user denied consent)
-    const params = new URLSearchParams(window.location.search);
-    const errorParam = params.get('error');
-    const errorDescription = params.get('error_description');
-
-    if (errorParam) {
-      setError(errorDescription ?? errorParam);
-      return;
-    }
+    if (urlError) return;
 
     // Supabase fires SIGNED_IN (or INITIAL_SESSION with a session) once the
     // token exchange / hash parsing completes. Navigate home on either event.
@@ -42,14 +38,14 @@ export function AuthCallbackPage() {
 
     // Safety timeout — if nothing fires in 15 s something went wrong
     const timeout = setTimeout(() => {
-      setError('Sign-in timed out. Please try again.');
+      setTimeoutError('Sign-in timed out. Please try again.');
     }, 15_000);
 
     return () => {
       subscription.unsubscribe();
       clearTimeout(timeout);
     };
-  }, [navigate]);
+  }, [navigate, urlError]);
 
   if (error) {
     return (
